@@ -1,0 +1,13 @@
+runConfig:
+  minInstances: 0
+
+env:
+  # Shared secret that turtle-ai sends with each push.
+  # Set the value in Firebase console → App Hosting → Secrets (Cloud Secret Manager).
+  - variable: INGEST_KEY
+    secret: INGEST_KEY
+
+  # Public URL used by the browser to load captured images (not a secret).
+  # Set in Firebase console → App Hosting → Environment variables.
+  - variable: NEXT_PUBLIC_TURTLE_AI_URL
+    value: ""

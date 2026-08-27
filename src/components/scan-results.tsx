@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import type { ScanResult, CameraResult, CameraAnalysis } from "@/lib/turtle-api";
+import { useEffect, useState } from "react";
+import type { CameraResult, CameraAnalysis } from "@/lib/turtle-api";
+
+type LatestScan = {
+  cameras: CameraResult[];
+  scannedAt: string;
+  receivedAt: string;
+};
 
 function IndicatorBadge({ active, label }: { active: boolean; label: string }) {
   return active ? (
@@ -38,7 +44,6 @@ function CameraCard({ result }: { result: CameraResult }) {
         borderColor: isDistressed ? "var(--distress)" : hasError ? "var(--border)" : "var(--primary)",
       }}
     >
-      {/* Header */}
       <div className="flex items-center justify-between">
         <span className="font-semibold text-sm" style={{ color: "var(--muted)" }}>
           Camera {result.camera_index}
@@ -50,24 +55,17 @@ function CameraCard({ result }: { result: CameraResult }) {
         ) : (
           <span
             className="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide"
-            style={{
-              background: isDistressed ? "var(--distress)" : "var(--good)",
-              color: "#fff",
-            }}
+            style={{ background: isDistressed ? "var(--distress)" : "var(--good)", color: "#fff" }}
           >
             {wellBeing}
           </span>
         )}
       </div>
 
-      {/* Error message */}
       {hasError ? (
-        <p className="text-sm" style={{ color: "var(--muted)" }}>
-          {result.error}
-        </p>
+        <p className="text-sm" style={{ color: "var(--muted)" }}>{result.error}</p>
       ) : null}
 
-      {/* Distress indicators */}
       {!hasError ? (
         <div>
           <IndicatorBadge active={!!analysis.carapace_up} label="Carapace Up" />
@@ -84,14 +82,12 @@ function CameraCard({ result }: { result: CameraResult }) {
         </div>
       ) : null}
 
-      {/* Notes */}
       {!hasError && analysis.additional_notes ? (
         <p className="text-sm italic" style={{ color: "var(--muted)" }}>
           &ldquo;{analysis.additional_notes}&rdquo;
         </p>
       ) : null}
 
-      {/* Captured image */}
       {imgSrc ? (
         <img
           src={imgSrc}
@@ -100,109 +96,77 @@ function CameraCard({ result }: { result: CameraResult }) {
           style={{ maxHeight: 240, border: "1px solid var(--border)" }}
         />
       ) : result.image_path ? (
-        <p className="text-xs font-mono" style={{ color: "var(--border)" }}>
-          {result.image_path}
-        </p>
+        <p className="text-xs font-mono" style={{ color: "var(--border)" }}>{result.image_path}</p>
       ) : null}
 
-      {/* Alert sent */}
       {result.alert_sent ? (
-        <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>
-          📱 Twilio alert sent
-        </p>
+        <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>📱 Twilio alert sent</p>
       ) : null}
     </div>
   );
 }
 
-function OfflineBanner({ error }: { error: string }) {
+function EmptyState() {
   return (
     <div
-      className="rounded-xl border p-6 flex gap-4 items-start"
+      className="rounded-xl border p-10 text-center"
       style={{ borderColor: "var(--border)", background: "var(--surface-raised)" }}
     >
-      <span className="text-3xl">🐢</span>
-      <div>
-        <p className="font-semibold mb-1" style={{ color: "var(--accent)" }}>
-          turtle-ai is currently offline
-        </p>
-        <p className="text-sm" style={{ color: "var(--muted)" }}>
-          {error}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function ErrorBanner({ error }: { error: string }) {
-  return (
-    <div
-      className="rounded-xl border p-6"
-      style={{ borderColor: "var(--distress)", background: "var(--surface-raised)" }}
-    >
-      <p className="font-semibold mb-1" style={{ color: "var(--distress-light)" }}>
-        Something went wrong
+      <p className="text-4xl mb-4">🐢</p>
+      <p className="font-semibold mb-1" style={{ color: "var(--foreground)" }}>
+        No scan results yet
       </p>
       <p className="text-sm" style={{ color: "var(--muted)" }}>
-        {error}
+        Results will appear here automatically after turtle-ai completes its first scheduled scan.
       </p>
     </div>
   );
 }
 
 export default function ScanResults() {
-  const [result, setResult] = useState<ScanResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [scan, setScan] = useState<LatestScan | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  async function handleScan() {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/scan", { method: "POST" });
-      const data = await res.json() as ScanResult;
-      setResult(data);
-    } catch {
-      setResult({ ok: false, offline: true, error: "Could not reach the TurtleVision server." });
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    fetch("/api/results")
+      .then((r) => r.json())
+      .then((json: { data: LatestScan | null }) => setScan(json.data))
+      .catch(() => setScan(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <p className="text-sm" style={{ color: "var(--muted)" }}>
+        Loading latest results…
+      </p>
+    );
   }
 
+  if (!scan) {
+    return <EmptyState />;
+  }
+
+  const scannedAt = new Date(scan.scannedAt);
+  const receivedAt = new Date(scan.receivedAt);
+
   return (
-    <div className="flex flex-col gap-8">
-      {/* Scan button */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={handleScan}
-          disabled={loading}
-          className="px-6 py-3 rounded-lg font-semibold text-sm transition-opacity disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-          style={{ background: "var(--primary)", color: "#fff" }}
-        >
-          {loading ? "Scanning…" : "🔍 Scan Now"}
-        </button>
-        {result !== null && result.ok ? (
-          <span className="text-sm" style={{ color: "var(--muted)" }}>
-            Last scanned {new Date(result.scannedAt).toLocaleTimeString()}
-          </span>
-        ) : null}
+    <div className="flex flex-col gap-6">
+      {/* Metadata */}
+      <div className="text-sm flex gap-4 flex-wrap" style={{ color: "var(--muted)" }}>
+        <span>Scanned: {scannedAt.toLocaleString()}</span>
+        <span>Received: {receivedAt.toLocaleString()}</span>
       </div>
 
-      {/* Error / offline state */}
-      {result !== null && !result.ok ? (
-        result.offline ? (
-          <OfflineBanner error={result.error} />
-        ) : (
-          <ErrorBanner error={result.error} />
-        )
-      ) : null}
+      {/* Camera cards */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {scan.cameras.map((cam) => (
+          <CameraCard key={cam.camera_index} result={cam} />
+        ))}
+      </div>
 
-      {/* Camera results */}
-      {result !== null && result.ok ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {result.data.cameras.map((cam) => (
-            <CameraCard key={cam.camera_index} result={cam} />
-          ))}
-        </div>
-      ) : null}
+      {/* Hidden scan button — kept for future use */}
+      <button className="hidden" aria-hidden="true">Scan Now</button>
     </div>
   );
 }

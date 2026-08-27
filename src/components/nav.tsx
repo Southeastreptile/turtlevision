@@ -14,15 +14,27 @@ export default function Nav() {
 
   return (
     <nav
-      className="border-b px-6 py-4 flex items-center justify-between"
-      style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+      className="px-6 py-4 flex items-center justify-between border-b"
+      style={{ background: "#fff", borderColor: "var(--border)" }}
     >
-      <Link href="/" className="flex items-center gap-2 font-semibold text-lg hover:opacity-80 transition-opacity">
-        <span className="text-2xl">🐢</span>
-        <span style={{ color: "var(--primary-light)" }}>TurtleVision</span>
+      {/* Logo / wordmark */}
+      <Link href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+        <span className="text-xl">🐢</span>
+        <div className="flex flex-col leading-none">
+          <span
+            className="text-xl font-semibold tracking-tight"
+            style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+          >
+            TurtleVision
+          </span>
+          <span className="text-[10px] uppercase tracking-widest" style={{ color: "var(--muted)" }}>
+            by SERC
+          </span>
+        </div>
       </Link>
 
-      <div className="flex items-center gap-6 text-sm">
+      {/* Links */}
+      <div className="flex items-center gap-6 text-sm" style={{ fontFamily: "var(--sans)" }}>
         {links.map(({ href, label, external }) => {
           const isActive = !external && pathname === href;
           return external ? (
@@ -31,7 +43,7 @@ export default function Nav() {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:opacity-80 transition-opacity"
+              className="hover:opacity-70 transition-opacity hidden sm:inline"
               style={{ color: "var(--muted)" }}
             >
               {label} ↗
@@ -40,13 +52,26 @@ export default function Nav() {
             <Link
               key={href}
               href={href}
-              className="hover:opacity-80 transition-opacity"
-              style={{ color: isActive ? "var(--primary-light)" : "var(--muted)" }}
+              className="hover:opacity-70 transition-opacity"
+              style={{
+                color: isActive ? "var(--primary)" : "var(--muted)",
+                fontWeight: isActive ? 600 : 400,
+              }}
             >
               {label}
             </Link>
           );
         })}
+
+        <a
+          href="https://www.southeastreptile.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 py-1.5 rounded text-sm font-medium hover:opacity-80 transition-opacity hidden sm:inline-block"
+          style={{ background: "var(--dark-btn)", color: "#fff" }}
+        >
+          SERC ↗
+        </a>
       </div>
     </nav>
   );

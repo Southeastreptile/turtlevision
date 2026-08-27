@@ -1,19 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 :root {
-  --background: #0f1a0f;
-  --surface: #162216;
-  --surface-raised: #1e2e1e;
-  --border: #2d3f2d;
-  --primary: #5a8f5a;
-  --primary-light: #7ab87a;
-  --accent: #c8a84b;
-  --accent-light: #e0c06a;
-  --distress: #c0392b;
-  --distress-light: #e74c3c;
-  --good: #27ae60;
-  --foreground: #e8f0e8;
-  --muted: #8fa88f;
+  --background: #f7f3ee;
+  --surface: #ede6db;
+  --surface-raised: #e4dace;
+  --border: #d0c4b0;
+  --primary: #5a7a3a;
+  --primary-light: #6e9647;
+  --accent: #8b6914;
+  --accent-light: #b08a28;
+  --distress: #a83228;
+  --distress-light: #c0392b;
+  --good: #3a7a4a;
+  --foreground: #1e1a14;
+  --muted: #6b6256;
+  --dark-btn: #2e2a22;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -25,17 +29,18 @@
   --color-primary: var(--primary);
   --color-primary-light: var(--primary-light);
   --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
-  --color-distress: var(--distress);
-  --color-distress-light: var(--distress-light);
-  --color-good: var(--good);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
 }

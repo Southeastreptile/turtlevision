@@ -5,30 +5,30 @@ const features = [
     icon: "📷",
     title: "RTSP Camera Integration",
     description:
-      "Connect any RTSP-enabled IP camera. Supports multiple cameras per installation.",
+      "Connect any RTSP-enabled IP camera. Supports multiple cameras per installation — no proprietary hardware required.",
   },
   {
     icon: "🧠",
-    title: "Local AI Analysis",
+    title: "Local AI, Full Privacy",
     description:
-      "Runs entirely on your hardware using Ollama. No images leave your facility — ever.",
+      "Runs entirely on your hardware using Ollama. No images ever leave your facility or touch a cloud server.",
   },
   {
     icon: "📱",
     title: "Instant Distress Alerts",
     description:
-      "Twilio SMS and WhatsApp notifications the moment a turtle shows signs of distress.",
+      "Twilio SMS and WhatsApp notifications the moment a turtle shows signs of distress — day or night.",
   },
   {
     icon: "🔌",
     title: "Open API",
     description:
-      "On-demand scan endpoint so dashboards, agents, and other tools can query status any time.",
+      "A push-based API lets dashboards, agents, and other tools receive live scan results automatically.",
   },
 ];
 
 const indicators = [
-  "Carapace-up positioning (flipped over)",
+  "Carapace-up positioning",
   "Entrapment",
   "Unusual inactivity",
   "Aggressive interactions",
@@ -36,127 +36,298 @@ const indicators = [
 ];
 
 const steps = [
-  { n: "01", title: "Set up cameras", body: "Point any RTSP camera at your turtle habitats." },
-  { n: "02", title: "Pull the model", body: "Install Ollama and pull gemma4:e4b — runs on most modern hardware." },
-  { n: "03", title: "Configure & run", body: "Fill in a docker-compose.override.yml with your camera URLs and Twilio credentials, then docker compose up." },
-  { n: "04", title: "Get alerted", body: "turtle-ai monitors continuously and texts you the moment something is wrong." },
+  {
+    n: "01",
+    title: "Set up cameras",
+    body: "Point any RTSP-enabled IP camera at your turtle habitats.",
+  },
+  {
+    n: "02",
+    title: "Pull the model",
+    body: "Install Ollama and pull gemma4:e4b — runs on most modern hardware.",
+  },
+  {
+    n: "03",
+    title: "Configure & run",
+    body: "Fill in a single config file with your camera URLs and Twilio credentials, then docker compose up.",
+  },
+  {
+    n: "04",
+    title: "Get alerted",
+    body: "turtle-ai monitors around the clock and texts you the moment something is wrong.",
+  },
 ];
 
 export default function Home() {
   return (
     <>
-      {/* Hero */}
-      <section className="px-6 pt-20 pb-16 text-center max-w-3xl mx-auto">
-        <p className="text-sm font-semibold uppercase tracking-widest mb-4" style={{ color: "var(--accent)" }}>
-          SERC Software Foundation
+      {/* ── Hero ── */}
+      <section
+        className="relative flex flex-col lg:flex-row min-h-[520px]"
+      >
+        {/* Left — text */}
+        <div
+          className="flex-1 flex flex-col justify-center px-8 sm:px-14 py-20"
+          style={{ background: "var(--surface)" }}
+        >
+          <p
+            className="text-xs font-semibold uppercase tracking-[0.2em] mb-5"
+            style={{ color: "var(--accent)", fontFamily: "var(--sans)" }}
+          >
+            Southeastern Reptile Conservation
+          </p>
+          <h1
+            className="text-5xl sm:text-6xl font-semibold leading-[1.1] mb-6"
+            style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+          >
+            AI monitoring
+            <br />
+            <em className="font-normal not-italic" style={{ color: "var(--primary)" }}>
+              for turtle
+            </em>
+            <br />
+            rehabilitation.
+          </h1>
+          <p
+            className="text-base max-w-md mb-8 leading-relaxed"
+            style={{ color: "var(--muted)", fontFamily: "var(--sans)" }}
+          >
+            turtle-ai is free, open-source software that watches your RTSP camera
+            feeds around the clock, uses a local AI model to detect signs of
+            distress, and sends you an alert — without sending a single image to
+            the cloud.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="https://github.com/lynnaloo/turtle-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-2.5 rounded font-medium text-sm hover:opacity-80 transition-opacity"
+              style={{ background: "var(--dark-btn)", color: "#fff", fontFamily: "var(--sans)" }}
+            >
+              View on GitHub ↗
+            </a>
+            <Link
+              href="/monitor"
+              className="px-6 py-2.5 rounded font-medium text-sm border hover:bg-white transition-colors"
+              style={{ borderColor: "var(--border)", color: "var(--foreground)", fontFamily: "var(--sans)" }}
+            >
+              Live Monitor →
+            </Link>
+          </div>
+        </div>
+
+        {/* Right — photo placeholder with overlay text */}
+        <div
+          className="flex-1 min-h-64 lg:min-h-0 relative flex items-end"
+          style={{ background: "#2a2419" }}
+        >
+          {/* Overlay caption */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-7xl opacity-20">🐢</span>
+          </div>
+          <p
+            className="relative z-10 p-6 text-xs italic"
+            style={{ color: "rgba(255,255,255,0.4)", fontFamily: "var(--serif)" }}
+          >
+            Eastern box turtle — Hampton Roads, Virginia
+          </p>
+        </div>
+      </section>
+
+      {/* ── How it works ── */}
+      <section className="px-6 sm:px-14 py-20 max-w-5xl mx-auto w-full">
+        <h2
+          className="text-4xl font-semibold mb-2"
+          style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+        >
+          How it works
+        </h2>
+        <p className="text-sm mb-10" style={{ color: "var(--muted)" }}>
+          From cameras to alert in four steps.
         </p>
-        <h1 className="text-4xl sm:text-5xl font-bold mb-6 leading-tight" style={{ color: "var(--foreground)" }}>
-          AI-Powered Monitoring for{" "}
-          <span style={{ color: "var(--primary-light)" }}>Turtle Rehabilitation</span>
-        </h1>
-        <p className="text-lg mb-8" style={{ color: "var(--muted)" }}>
-          turtle-ai is free, open-source software that watches your RTSP camera feeds around the
-          clock, uses a local LLM to spot signs of distress, and sends you an alert — all without
-          sending a single image to the cloud.
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {steps.map(({ n, title, body }) => (
+            <div
+              key={n}
+              className="rounded-lg border p-6"
+              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+            >
+              <p
+                className="text-3xl font-semibold mb-3 leading-none"
+                style={{ fontFamily: "var(--serif)", color: "var(--primary)" }}
+              >
+                {n}
+              </p>
+              <p className="font-semibold text-sm mb-1.5" style={{ fontFamily: "var(--sans)" }}>
+                {title}
+              </p>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+                {body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── What it detects ── */}
+      <section
+        className="py-20 px-6 sm:px-14"
+        style={{ background: "var(--surface)" }}
+      >
+        <div className="max-w-5xl mx-auto flex flex-col lg:flex-row gap-12 items-start">
+          <div className="flex-1">
+            <h2
+              className="text-4xl font-semibold mb-4"
+              style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+            >
+              What the AI monitors
+            </h2>
+            <p className="text-sm mb-8 leading-relaxed max-w-md" style={{ color: "var(--muted)" }}>
+              A local Gemma 4 model analyzes each camera frame and flags these
+              distress indicators. When one is detected, a Twilio alert fires
+              within seconds.
+            </p>
+            <ul className="flex flex-col gap-2">
+              {indicators.map((i) => (
+                <li key={i} className="flex items-center gap-3 text-sm">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ background: "var(--primary)" }}
+                  />
+                  <span style={{ color: "var(--foreground)" }}>{i}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex-1 grid grid-cols-2 gap-4">
+            {features.map(({ icon, title, description }) => (
+              <div
+                key={title}
+                className="rounded-lg border p-5"
+                style={{ background: "#fff", borderColor: "var(--border)" }}
+              >
+                <p className="text-2xl mb-2">{icon}</p>
+                <p
+                  className="font-semibold text-sm mb-1.5"
+                  style={{ fontFamily: "var(--sans)", color: "var(--foreground)" }}
+                >
+                  {title}
+                </p>
+                <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+                  {description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── SERC callout ── */}
+      <section className="px-6 sm:px-14 py-20 max-w-5xl mx-auto w-full">
+        <div
+          className="rounded-lg border p-10 flex flex-col sm:flex-row gap-8 items-start"
+          style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+        >
+          <div className="flex-1">
+            <p
+              className="text-xs font-semibold uppercase tracking-[0.2em] mb-3"
+              style={{ color: "var(--accent)", fontFamily: "var(--sans)" }}
+            >
+              About SERC
+            </p>
+            <h2
+              className="text-3xl font-semibold mb-3 leading-tight"
+              style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+            >
+              Protecting native species
+              <br />
+              <em className="font-normal" style={{ color: "var(--muted)" }}>
+                in Hampton Roads, Virginia
+              </em>
+            </h2>
+            <p className="text-sm leading-relaxed mb-6" style={{ color: "var(--muted)" }}>
+              Southeastern Reptile Conservation is a 501(c)(3) nonprofit providing
+              permitted wildlife rehabilitation for native reptiles and amphibians.
+              turtle-ai was built to help SERC — and organizations like it — monitor
+              animals around the clock without additional staffing.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="https://www.southeastreptile.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2 rounded text-sm font-medium hover:opacity-80 transition-opacity"
+                style={{ background: "var(--dark-btn)", color: "#fff", fontFamily: "var(--sans)" }}
+              >
+                Visit SERC ↗
+              </a>
+              <Link
+                href="/contact"
+                className="px-5 py-2 rounded text-sm font-medium border hover:bg-white transition-colors"
+                style={{ borderColor: "var(--border)", color: "var(--foreground)", fontFamily: "var(--sans)" }}
+              >
+                Use turtle-ai at your facility →
+              </Link>
+            </div>
+          </div>
+          <div
+            className="rounded-lg w-32 h-32 flex items-center justify-center text-6xl flex-shrink-0"
+            style={{ background: "var(--surface-raised)" }}
+          >
+            🐢
+          </div>
+        </div>
+      </section>
+
+      {/* ── Open source CTA ── */}
+      <section
+        className="py-16 text-center px-6"
+        style={{ background: "var(--surface)", borderTop: "1px solid var(--border)" }}
+      >
+        <h2
+          className="text-3xl font-semibold mb-3"
+          style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+        >
+          Free and open source
+        </h2>
+        <p className="text-sm mb-6 max-w-md mx-auto" style={{ color: "var(--muted)" }}>
+          turtle-ai is MIT licensed and free to use. The SERC team can help
+          your organization get set up.
         </p>
         <div className="flex flex-wrap gap-3 justify-center">
           <a
             href="https://github.com/lynnaloo/turtle-ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 rounded-lg font-semibold text-sm transition-opacity hover:opacity-80"
-            style={{ background: "var(--primary)", color: "#fff" }}
+            className="px-6 py-2.5 rounded font-medium text-sm hover:opacity-80 transition-opacity"
+            style={{ background: "var(--dark-btn)", color: "#fff" }}
           >
-            View on GitHub ↗
+            GitHub ↗
           </a>
           <Link
-            href="/monitor"
-            className="px-6 py-3 rounded-lg font-semibold text-sm transition-opacity hover:opacity-80 border"
+            href="/contact"
+            className="px-6 py-2.5 rounded font-medium text-sm border hover:bg-white transition-colors"
             style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
           >
-            Live Monitor →
+            Get in touch
           </Link>
-          <Link
-            href="/contact"
-            className="px-6 py-3 rounded-lg font-semibold text-sm transition-opacity hover:opacity-80"
-            style={{ color: "var(--muted)" }}
+        </div>
+
+        {/* SERC attribution */}
+        <p className="mt-10 text-xs" style={{ color: "var(--muted)", fontFamily: "var(--sans)" }}>
+          🐢 Powered by{" "}
+          <a
+            href="https://www.southeastreptile.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:opacity-70 transition-opacity font-medium"
+            style={{ color: "var(--foreground)" }}
           >
-            Get involved
-          </Link>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="px-6 py-16 max-w-4xl mx-auto">
-        <h2 className="text-2xl font-bold mb-10 text-center" style={{ color: "var(--foreground)" }}>
-          How it works
-        </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map(({ n, title, body }) => (
-            <div key={n} className="rounded-xl border p-5" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
-              <p className="text-3xl font-bold mb-2" style={{ color: "var(--primary)" }}>{n}</p>
-              <p className="font-semibold mb-1 text-sm">{title}</p>
-              <p className="text-sm" style={{ color: "var(--muted)" }}>{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="px-6 py-16 max-w-4xl mx-auto">
-        <h2 className="text-2xl font-bold mb-10 text-center" style={{ color: "var(--foreground)" }}>
-          Built for rehab centers
-        </h2>
-        <div className="grid sm:grid-cols-2 gap-6">
-          {features.map(({ icon, title, description }) => (
-            <div key={title} className="rounded-xl border p-6" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
-              <p className="text-3xl mb-3">{icon}</p>
-              <p className="font-semibold mb-1">{title}</p>
-              <p className="text-sm" style={{ color: "var(--muted)" }}>{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* What it detects */}
-      <section className="px-6 py-16 max-w-3xl mx-auto text-center">
-        <h2 className="text-2xl font-bold mb-4" style={{ color: "var(--foreground)" }}>
-          What the AI monitors
-        </h2>
-        <p className="text-sm mb-8" style={{ color: "var(--muted)" }}>
-          A local Gemma 4 model analyzes each camera frame and flags these distress indicators:
+            Southeastern Reptile Conservation
+          </a>
+          {" "}— a 501(c)(3) nonprofit in Hampton Roads, Virginia
         </p>
-        <ul className="flex flex-wrap gap-3 justify-center">
-          {indicators.map((i) => (
-            <li
-              key={i}
-              className="px-4 py-2 rounded-full text-sm border"
-              style={{ borderColor: "var(--primary)", color: "var(--primary-light)", background: "var(--surface)" }}
-            >
-              {i}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* CTA */}
-      <section
-        className="mx-6 mb-16 rounded-2xl p-10 text-center"
-        style={{ background: "var(--surface-raised)", border: "1px solid var(--border)" }}
-      >
-        <h2 className="text-2xl font-bold mb-3" style={{ color: "var(--foreground)" }}>
-          Want to use turtle-ai at your facility?
-        </h2>
-        <p className="text-sm mb-6" style={{ color: "var(--muted)" }}>
-          It&apos;s free and open source. The SERC team can help you get set up.
-        </p>
-        <Link
-          href="/contact"
-          className="inline-block px-8 py-3 rounded-lg font-semibold text-sm transition-opacity hover:opacity-80"
-          style={{ background: "var(--accent)", color: "#1a1a1a" }}
-        >
-          Get in touch
-        </Link>
       </section>
     </>
   );
