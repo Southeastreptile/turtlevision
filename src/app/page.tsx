@@ -117,18 +117,20 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Right — photo placeholder with overlay text */}
+        {/* Right — turtle photo */}
         <div
           className="flex-1 min-h-64 lg:min-h-0 relative flex items-end"
           style={{ background: "#2a2419" }}
         >
-          {/* Overlay caption */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-7xl opacity-20">🐢</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/box-turtle-hero.jpg"
+            alt="Eastern box turtle"
+            className="absolute inset-0 w-full h-full object-cover opacity-90"
+          />
           <p
             className="relative z-10 p-6 text-xs italic"
-            style={{ color: "rgba(255,255,255,0.4)", fontFamily: "var(--serif)" }}
+            style={{ color: "rgba(255,255,255,0.7)", fontFamily: "var(--serif)", textShadow: "0 1px 3px rgba(0,0,0,0.6)" }}
           >
             Eastern box turtle — Hampton Roads, Virginia
           </p>
