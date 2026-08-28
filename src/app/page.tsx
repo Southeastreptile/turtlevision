@@ -172,6 +172,24 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Local AI callout ── */}
+      <section
+        className="py-14 px-6 sm:px-14"
+        style={{ background: "#2a2419", color: "#fff" }}
+      >
+        <div className="max-w-3xl mx-auto text-center">
+          <p
+            className="text-2xl sm:text-3xl font-semibold leading-snug"
+            style={{ fontFamily: "var(--serif)" }}
+          >
+            Because the AI runs entirely on local hardware, no images are ever
+            transmitted to a remote datacenter, and there are no API tokens to
+            purchase or renew. For small nonprofits, that means no ongoing cost
+            and no usage limits. The system runs as long as your hardware does.
+          </p>
+        </div>
+      </section>
+
       {/* ── What it detects ── */}
       <section
         className="py-20 px-6 sm:px-14"
