@@ -3,10 +3,16 @@
 import { useEffect, useState } from "react";
 import type { CameraResult, CameraAnalysis } from "@/lib/turtle-api";
 
-type LatestScan = {
+type ScanRecord = {
+  id?: string;
   cameras: CameraResult[];
   scannedAt: string;
   receivedAt: string;
+};
+
+type ResultsResponse = {
+  latest: ScanRecord | null;
+  history: ScanRecord[];
 };
 
 function IndicatorBadge({ active, label }: { active: boolean; label: string }) {
@@ -106,6 +112,54 @@ function CameraCard({ result }: { result: CameraResult }) {
   );
 }
 
+function HistoryRow({ scan, index }: { scan: ScanRecord; index: number }) {
+  const [open, setOpen] = useState(false);
+  const receivedAt = new Date(scan.receivedAt);
+  const anyDistress = scan.cameras.some(
+    (c) => (c.analysis as Partial<CameraAnalysis>).turtle_well_being === "distressed"
+  );
+
+  return (
+    <div
+      className="rounded-lg border overflow-hidden"
+      style={{ borderColor: "var(--border)" }}
+    >
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-4 py-3 text-left hover:opacity-80 transition-opacity"
+        style={{ background: "var(--surface)" }}
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-medium" style={{ color: "var(--muted)" }}>
+            #{index + 1}
+          </span>
+          <span className="text-sm" style={{ color: "var(--foreground)" }}>
+            {receivedAt.toLocaleString()}
+          </span>
+          {anyDistress ? (
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "var(--distress)", color: "#fff" }}>
+              Distress
+            </span>
+          ) : null}
+        </div>
+        <span className="text-xs" style={{ color: "var(--muted)" }}>
+          {open ? "▲ collapse" : "▼ expand"}
+        </span>
+      </button>
+
+      {open ? (
+        <div className="p-4" style={{ background: "var(--background)" }}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {scan.cameras.map((cam) => (
+              <CameraCard key={cam.camera_index} result={cam} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function EmptyState() {
   return (
     <div
@@ -124,14 +178,14 @@ function EmptyState() {
 }
 
 export default function ScanResults() {
-  const [scan, setScan] = useState<LatestScan | null>(null);
+  const [data, setData] = useState<ResultsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/results")
       .then((r) => r.json())
-      .then((json: { data: LatestScan | null }) => setScan(json.data))
-      .catch(() => setScan(null))
+      .then((json: ResultsResponse) => setData(json))
+      .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, []);
 
@@ -143,27 +197,47 @@ export default function ScanResults() {
     );
   }
 
-  if (!scan) {
+  if (!data?.latest) {
     return <EmptyState />;
   }
 
-  const scannedAt = new Date(scan.scannedAt);
-  const receivedAt = new Date(scan.receivedAt);
+  const { latest, history } = data;
+  const scannedAt = new Date(latest.scannedAt);
+  const receivedAt = new Date(latest.receivedAt);
+
+  // History excludes the most recent entry (same as latest)
+  const pastScans = history.slice(1);
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Metadata */}
-      <div className="text-sm flex gap-4 flex-wrap" style={{ color: "var(--muted)" }}>
-        <span>Scanned: {scannedAt.toLocaleString()}</span>
-        <span>Received: {receivedAt.toLocaleString()}</span>
+    <div className="flex flex-col gap-8">
+      {/* Latest scan */}
+      <div className="flex flex-col gap-6">
+        <div className="text-sm flex gap-4 flex-wrap" style={{ color: "var(--muted)" }}>
+          <span>Scanned: {scannedAt.toLocaleString()}</span>
+          <span>Received: {receivedAt.toLocaleString()}</span>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {latest.cameras.map((cam) => (
+            <CameraCard key={cam.camera_index} result={cam} />
+          ))}
+        </div>
       </div>
 
-      {/* Camera cards */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {scan.cameras.map((cam) => (
-          <CameraCard key={cam.camera_index} result={cam} />
-        ))}
-      </div>
+      {/* Scan history */}
+      {pastScans.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          <h2
+            className="text-xl font-semibold"
+            style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+          >
+            Recent scans
+          </h2>
+          {pastScans.map((scan, i) => (
+            <HistoryRow key={scan.id ?? i} scan={scan} index={i} />
+          ))}
+        </div>
+      ) : null}
 
       {/* Hidden scan button — kept for future use */}
       <button className="hidden" aria-hidden="true">Scan Now</button>

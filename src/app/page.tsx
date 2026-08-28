@@ -99,7 +99,7 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap gap-3">
             <a
-              href="https://github.com/lynnaloo/turtle-ai"
+              href="https://github.com/Southeastreptile/turtle-ai"
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-2.5 rounded font-medium text-sm hover:opacity-80 transition-opacity"
@@ -299,7 +299,7 @@ export default function Home() {
         </p>
         <div className="flex flex-wrap gap-3 justify-center">
           <a
-            href="https://github.com/lynnaloo/turtle-ai"
+            href="https://github.com/Southeastreptile"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-2.5 rounded font-medium text-sm hover:opacity-80 transition-opacity"

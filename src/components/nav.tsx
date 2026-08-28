@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/monitor", label: "Live Monitor" },
-  { href: "/contact", label: "Get Involved" },
-  { href: "https://github.com/lynnaloo/turtle-ai", label: "GitHub", external: true },
+  { href: "https://www.southeastreptile.org/open-source", label: "Get Involved", external: true },
+  { href: "https://github.com/Southeastreptile/turtle-ai", label: "GitHub", external: true },
 ];
 
 export default function Nav() {

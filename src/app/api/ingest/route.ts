@@ -22,10 +22,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing cameras field" }, { status: 400 });
   }
 
-  await db.collection("scans").doc("latest").set({
+  const payload = {
     ...(body as object),
     receivedAt: new Date().toISOString(),
-  });
+  };
+
+  // Write latest (overwrite) and append to history in parallel
+  await Promise.all([
+    db.collection("scans").doc("latest").set(payload),
+    db.collection("scan_history").add(payload),
+  ]);
+
+  // Keep only last 50 history entries (trim oldest)
+  const old = await db
+    .collection("scan_history")
+    .orderBy("receivedAt", "desc")
+    .offset(50)
+    .limit(100)
+    .get();
+  if (!old.empty) {
+    const batch = db.batch();
+    old.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
 
   return NextResponse.json({ ok: true });
 }

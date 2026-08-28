@@ -10,8 +10,7 @@ export default function ContactPage() {
         </h1>
         <p className="text-sm" style={{ color: "var(--muted)" }}>
           turtle-ai is open source and free to use. If you&apos;re a wildlife rehabilitation
-          organization interested in deploying it, the SERC team can help you get set up, whether
-          that&apos;s camera selection, hardware sizing, or a custom configuration.
+          organization interested in deploying it, reach out and we&apos;ll be happy to share more information.
         </p>
       </div>
 
@@ -96,7 +95,7 @@ export default function ContactPage() {
         <p>
           Open an issue or discussion on the{" "}
           <a
-            href="https://github.com/lynnaloo/turtle-ai"
+            href="https://github.com/Southeastreptile/turtle-ai"
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:opacity-80"

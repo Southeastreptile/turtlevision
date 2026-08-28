@@ -57,7 +57,7 @@ export default function RootLayout({
 
             {/* Links */}
             <div className="flex items-center gap-5 text-xs" style={{ color: "var(--muted)" }}>
-              <a href="https://github.com/lynnaloo/turtle-ai" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">GitHub</a>
+              <a href="https://github.com/southeastreptile" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">GitHub</a>
               <a href="https://www.instagram.com/purringturtle" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">Instagram</a>
               <a
                 href="https://www.southeastreptile.org"
