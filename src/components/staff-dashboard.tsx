@@ -56,9 +56,7 @@ function StaffCameraCard({
   const isDistressed = wellBeing === "distressed";
   const hasError = result.error !== null;
 
-  const publicBase = process.env.NEXT_PUBLIC_TURTLE_AI_URL ?? "";
-  const imageFilename = result.image_path ? result.image_path.split("/").pop() : null;
-  const imgSrc = imageFilename && publicBase ? `${publicBase}/images/${imageFilename}` : null;
+  const imgSrc = (result as typeof result & { image_url?: string }).image_url ?? null;
 
   const warnings: string[] = Array.isArray(analysis.warnings) ? analysis.warnings : [];
   const hasSustainedInactivity = health?.sustainedInactivity ?? false;

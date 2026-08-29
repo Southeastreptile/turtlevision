@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/firebase-admin";
+import { db, storage } from "@/lib/firebase-admin";
 
 export async function POST(req: NextRequest) {
   // Validate ingest key
@@ -22,8 +22,47 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing cameras field" }, { status: 400 });
   }
 
+  const raw = body as {
+    cameras: Array<Record<string, unknown>>;
+    scannedAt?: string;
+  };
+
+  const scannedAt = raw.scannedAt ?? new Date().toISOString();
+  const bucket = storage.bucket();
+
+  // Upload images to Firebase Storage and replace image_data with image_url
+  const cameras = await Promise.all(
+    raw.cameras.map(async (cam) => {
+      const entry = { ...cam };
+
+      if (typeof entry.image_data === "string" && entry.image_data.length > 0) {
+        const filename = (entry.image_filename as string | undefined) ?? `cam${entry.camera_index}_${Date.now()}.jpg`;
+        const storagePath = `captures/${scannedAt.replace(/[:.]/g, "-")}/${filename}`;
+
+        try {
+          const buffer = Buffer.from(entry.image_data, "base64");
+          const file = bucket.file(storagePath);
+          await file.save(buffer, {
+            contentType: "image/jpeg",
+            public: true,
+          });
+          entry.image_url = `https://storage.googleapis.com/${bucket.name}/${storagePath}`;
+        } catch (err) {
+          console.error(`Failed to upload image for camera ${entry.camera_index}:`, err);
+        }
+
+        // Don't store raw base64 in Firestore — just the URL
+        delete entry.image_data;
+        delete entry.image_filename;
+      }
+
+      return entry;
+    })
+  );
+
   const payload = {
-    ...(body as object),
+    cameras,
+    scannedAt,
     receivedAt: new Date().toISOString(),
   };
 
@@ -33,7 +72,7 @@ export async function POST(req: NextRequest) {
     db.collection("scan_history").add(payload),
   ]);
 
-  // Keep only last 50 history entries (trim oldest)
+  // Trim history to last 50 entries
   const old = await db
     .collection("scan_history")
     .orderBy("receivedAt", "desc")
