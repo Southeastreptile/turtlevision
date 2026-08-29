@@ -137,6 +137,72 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Why ── */}
+      <section className="px-6 sm:px-14 py-20 max-w-5xl mx-auto w-full">
+        <div className="grid lg:grid-cols-2 gap-12 items-start">
+          <div>
+            <p
+              className="text-xs font-semibold uppercase tracking-[0.2em] mb-4"
+              style={{ color: "var(--accent)", fontFamily: "var(--sans)" }}
+            >
+              Why it exists
+            </p>
+            <h2
+              className="text-4xl font-semibold leading-tight mb-6"
+              style={{ fontFamily: "var(--serif)", color: "var(--foreground)" }}
+            >
+              Wildlife rehab never
+              <br />
+              <em className="font-normal" style={{ color: "var(--primary)" }}>
+                stops for the night.
+              </em>
+            </h2>
+            <p className="text-sm leading-relaxed mb-4" style={{ color: "var(--muted)" }}>
+              Most wildlife rehabilitation centers are small nonprofits run by dedicated volunteers.
+              They can&apos;t afford round-the-clock staffing, and commercial monitoring systems
+              built for agriculture or security don&apos;t understand turtle welfare.
+            </p>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+              turtle-ai was built at SERC to fill that gap. It watches enclosures through the night,
+              understands what distress looks like for turtles specifically, and sends an alert when
+              something is wrong. No subscription. No cloud. No ongoing cost.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            {[
+              {
+                stat: "24/7",
+                label: "Continuous monitoring without additional staffing",
+              },
+              {
+                stat: "$0",
+                label: "No API tokens, subscriptions, or cloud fees",
+              },
+              {
+                stat: "100%",
+                label: "Local processing — images never leave your facility",
+              },
+            ].map(({ stat, label }) => (
+              <div
+                key={stat}
+                className="rounded-lg border p-6 flex items-center gap-6"
+                style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+              >
+                <p
+                  className="text-4xl font-semibold flex-shrink-0 w-24"
+                  style={{ fontFamily: "var(--serif)", color: "var(--primary)" }}
+                >
+                  {stat}
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+                  {label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── How it works ── */}
       <section className="px-6 sm:px-14 py-20 max-w-5xl mx-auto w-full">
         <h2

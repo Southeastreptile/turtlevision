@@ -7,3 +7,21 @@ env:
     availability:
       - BUILD
       - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    secret: FIREBASE_API_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: turtlevision.firebaseapp.com
+
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: turtlevision
+
+  - variable: NEXT_PUBLIC_STAFF_EMAIL_DOMAIN
+    value: southeastreptile.org
+
+  - variable: STAFF_EMAIL_DOMAIN
+    value: southeastreptile.org
