@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ScanResults from "@/components/scan-results";
 
 export default function MonitorPage() {
@@ -25,6 +26,16 @@ export default function MonitorPage() {
       </div>
 
       <ScanResults />
+
+      <div className="mt-12 pt-6 border-t" style={{ borderColor: "var(--border)" }}>
+        <Link
+          href="/staff"
+          className="text-xs hover:opacity-70 transition-opacity"
+          style={{ color: "var(--border)" }}
+        >
+          Staff access →
+        </Link>
+      </div>
     </div>
   );
 }
