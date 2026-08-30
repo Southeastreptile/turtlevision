@@ -32,8 +32,6 @@ function CameraCard({ result }: { result: CameraResult }) {
   const isDistressed = wellBeing === "distressed";
   const hasError = result.error !== null;
 
-  const imgSrc = (result as typeof result & { image_url?: string }).image_url ?? null;
-
   const hasNamedIndicators =
     analysis.carapace_up ??
     analysis.entrapment ??
@@ -92,15 +90,14 @@ function CameraCard({ result }: { result: CameraResult }) {
         </p>
       ) : null}
 
-      {imgSrc ? (
-        <img
-          src={imgSrc}
-          alt={`Camera ${result.camera_index} capture`}
-          className="rounded-lg w-full object-cover"
-          style={{ maxHeight: 240, border: "1px solid var(--border)" }}
-        />
-      ) : result.image_path ? (
-        <p className="text-xs font-mono" style={{ color: "var(--border)" }}>{result.image_path}</p>
+      {!hasError ? (
+        <div
+          className="rounded-lg flex items-center justify-center gap-2 py-4 text-xs"
+          style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--muted)" }}
+        >
+          <span>🔒</span>
+          <span>Images are restricted to protect animal privacy</span>
+        </div>
       ) : null}
 
       {result.alert_sent ? (
