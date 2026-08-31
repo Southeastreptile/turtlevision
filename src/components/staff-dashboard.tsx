@@ -24,12 +24,12 @@ type StaffData = {
 
 function WarningBadge({ label }: { label: string }) {
   return (
-    <span
-      className="inline-block text-xs font-medium px-2 py-0.5 rounded-full mr-1 mb-1"
+    <div
+      className="text-xs font-medium px-3 py-2 rounded mb-2 leading-snug"
       style={{ background: "var(--accent)", color: "#fff" }}
     >
       ⚠ {label}
-    </span>
+    </div>
   );
 }
 
