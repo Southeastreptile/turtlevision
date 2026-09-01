@@ -2,7 +2,7 @@
 
 Marketing site and live monitor dashboard for [turtle-ai](https://github.com/lynnaloo/turtle-ai) — the open-source AI monitoring system for wildlife rehabilitation centers.
 
-A project of the [SERC Software Foundation](https://github.com/Southeastreptile).
+A project of [Southeastern Reptile Conservation (SERC)](https://www.southeastreptile.org) — a 501(c)(3) nonprofit in Hampton Roads, Virginia. Source on [GitHub](https://github.com/Southeastreptile).
 
 ---
 
@@ -67,3 +67,4 @@ Deployments trigger automatically on push to `main`.
 ## Related
 
 - [turtle-ai](https://github.com/lynnaloo/turtle-ai) — the backend monitoring service this dashboard connects to
+- [Southeastern Reptile Conservation](https://www.southeastreptile.org) — the nonprofit behind this project
