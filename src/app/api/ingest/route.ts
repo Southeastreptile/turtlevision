@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { db, storage } from "@/lib/firebase-admin";
+import { stripSensitive } from "@/lib/sanitize";
+
+function keyMatches(provided: string | null, expected: string): boolean {
+  if (!provided) return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
 
 export async function POST(req: NextRequest) {
-  // Validate ingest key
+  // Fail closed: no configured key means no ingest.
   const ingestKey = process.env.INGEST_KEY;
-  if (ingestKey) {
-    const provided = req.headers.get("X-Ingest-Key");
-    if (provided !== ingestKey) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!ingestKey || ingestKey.length < 32) {
+    console.error("INGEST_KEY missing or shorter than 32 chars; rejecting ingest");
+    return NextResponse.json({ error: "Ingest not configured" }, { status: 503 });
+  }
+  if (!keyMatches(req.headers.get("X-Ingest-Key"), ingestKey)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   let body: unknown;
@@ -33,27 +43,24 @@ export async function POST(req: NextRequest) {
   // Upload images to Firebase Storage and replace image_data with image_url
   const cameras = await Promise.all(
     raw.cameras.map(async (cam) => {
-      const entry = { ...cam };
+      const imageData = cam.image_data;
+      const imageFilename = cam.image_filename;
+      const entry: Record<string, unknown> = stripSensitive(cam);
 
-      if (typeof entry.image_data === "string" && entry.image_data.length > 0) {
-        const filename = (entry.image_filename as string | undefined) ?? `cam${entry.camera_index}_${Date.now()}.jpg`;
+      if (typeof imageData === "string" && imageData.length > 0) {
+        const rawName = typeof imageFilename === "string" ? imageFilename : "";
+        const filename = /^[\w.-]{1,100}$/.test(rawName) ? rawName : `cam${Number(entry.camera_index) || 0}_${Date.now()}.jpg`;
         const storagePath = `captures/${scannedAt.replace(/[:.]/g, "-")}/${filename}`;
 
         try {
-          const buffer = Buffer.from(entry.image_data, "base64");
+          const buffer = Buffer.from(imageData, "base64");
           const file = bucket.file(storagePath);
-          await file.save(buffer, {
-            contentType: "image/jpeg",
-            public: true,
-          });
-          entry.image_url = `https://storage.googleapis.com/${bucket.name}/${storagePath}`;
+          // Private object. Staff get short-lived signed URLs from /api/staff.
+          await file.save(buffer, { contentType: "image/jpeg" });
+          entry.image_object = storagePath;
         } catch (err) {
           console.error(`Failed to upload image for camera ${entry.camera_index}:`, err);
         }
-
-        // Don't store raw base64 in Firestore — just the URL
-        delete entry.image_data;
-        delete entry.image_filename;
       }
 
       return entry;

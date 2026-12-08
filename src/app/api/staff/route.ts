@@ -1,23 +1,50 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/firebase-admin";
-import { getAuth } from "firebase-admin/auth";
+import { db, storage } from "@/lib/firebase-admin";
+import { verifyStaff } from "@/lib/staff-auth";
+import { stripSensitive } from "@/lib/sanitize";
 
-const ALLOWED_DOMAIN = process.env.STAFF_EMAIL_DOMAIN ?? "southeastreptile.org";
+export const dynamic = "force-dynamic";
 
-async function verifyStaffToken(req: NextRequest): Promise<boolean> {
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) return false;
-  const idToken = authHeader.slice(7);
-  try {
-    const decoded = await getAuth().verifyIdToken(idToken);
-    return (decoded.email ?? "").endsWith(`@${ALLOWED_DOMAIN}`);
-  } catch {
-    return false;
+const SIGNED_URL_TTL_MS = 60 * 60 * 1000;
+
+/** Object path for a camera image: new records store image_object; legacy ones a public URL. */
+function objectPath(cam: Record<string, unknown>, bucketName: string): string | null {
+  if (typeof cam.image_object === "string") return cam.image_object;
+  if (typeof cam.image_url === "string") {
+    const prefix = `https://storage.googleapis.com/${bucketName}/`;
+    if (cam.image_url.startsWith(prefix)) return decodeURIComponent(cam.image_url.slice(prefix.length));
   }
+  return null;
+}
+
+async function prepareScan<T extends Record<string, unknown> | null | undefined>(scan: T): Promise<T> {
+  if (!scan || !Array.isArray(scan.cameras)) return scan;
+  const bucket = storage.bucket();
+  const cameras = await Promise.all(
+    (scan.cameras as Record<string, unknown>[]).map(async (raw) => {
+      const path = objectPath(raw, bucket.name);
+      const cam: Record<string, unknown> = stripSensitive(raw);
+      delete cam.image_object;
+      delete cam.image_url;
+      if (path) {
+        try {
+          const [url] = await bucket.file(path).getSignedUrl({
+            action: "read",
+            expires: Date.now() + SIGNED_URL_TTL_MS,
+          });
+          cam.image_url = url;
+        } catch (err) {
+          console.error("Failed to sign image URL:", err);
+        }
+      }
+      return cam;
+    })
+  );
+  return { ...scan, cameras } as T;
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await verifyStaffToken(req))) {
+  if (!(await verifyStaff(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -53,5 +80,13 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ latest, history: history.slice(0, 10), cameraHealth });
+  const [safeLatest, ...safeHistory] = await Promise.all([
+    prepareScan(latest as Record<string, unknown> | null),
+    ...history.slice(0, 10).map((h) => prepareScan(h as Record<string, unknown>)),
+  ]);
+
+  return NextResponse.json(
+    { latest: safeLatest, history: safeHistory, cameraHealth },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

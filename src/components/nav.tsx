@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/monitor", label: "Live Monitor" },
+  { href: "/staff", label: "Staff" },
   { href: "/staff", label: "Staff" },
   { href: "https://www.southeastreptile.org/open-source", label: "Get Involved", external: true },
   { href: "https://github.com/Southeastreptile/turtle-ai", label: "GitHub", external: true },

@@ -11,7 +11,7 @@ A project of [Southeastern Reptile Conservation (SERC)](https://www.southeastrep
 | Route | Description |
 |---|---|
 | `/` | Marketing homepage — what turtle-ai is and how to adopt it |
-| `/monitor` | Live monitor — shows the latest scan results pushed from turtle-ai |
+| `/staff` | Staff-only live monitor (SERC Google accounts). `/monitor` redirects here. |
 | `/contact` | Get in touch with the SERC team |
 
 ---
@@ -21,7 +21,7 @@ A project of [Southeastern Reptile Conservation (SERC)](https://www.southeastrep
 ```bash
 npm install
 cp .env.local.example .env.local
-# Edit .env.local with your ingest key and Firebase settings
+# Edit .env.local with your turtle-ai URL
 npm run dev
 ```
 
@@ -31,14 +31,12 @@ See `.env.local.example` for all options:
 
 | Variable | Description |
 |---|---|
-| `INGEST_KEY` | Shared secret that turtle-ai sends with each push — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
-| `FIREBASE_SERVICE_ACCOUNT` | Service account JSON (local development only) |
-
-turtle-ai pushes results to TurtleVision's `/api/ingest` endpoint after every scan. TurtleVision never calls turtle-ai, so turtle-ai needs outbound internet access only.
+| `TURTLE_AI_URL` | URL of the turtle-ai scheduler — server-side only (e.g. `http://localhost:5050` or a Cloudflare Tunnel URL) |
+| `TURTLE_AI_API_KEY` | Optional API key (matches `API_KEY` in turtle-ai's docker-compose.override.yml) |
 
 ### When turtle-ai is offline
 
-The `/monitor` page shows the last results turtle-ai pushed, so it keeps working even if turtle-ai is offline.
+The `/monitor` page handles unavailability gracefully — if turtle-ai can't be reached, a friendly message is shown rather than an error.
 
 ---
 
@@ -50,7 +48,8 @@ TurtleVision is deployed via [Firebase App Hosting](https://firebase.google.com/
 
 1. In the [Firebase console](https://console.firebase.google.com/project/turtlevision), go to **App Hosting** and connect this GitHub repo.
 2. Add secrets in **Cloud Secret Manager** (Firebase console will prompt you):
-   - `INGEST_KEY` — the shared secret turtle-ai uses when pushing scan results
+   - `TURTLE_AI_URL` — your public-facing turtle-ai URL (e.g. a Cloudflare Tunnel URL)
+   - `TURTLE_AI_API_KEY` — optional, only if `API_KEY` is set in turtle-ai
 
 Deployments trigger automatically on push to `main`.
 
@@ -67,3 +66,9 @@ Deployments trigger automatically on push to `main`.
 
 - [turtle-ai](https://github.com/lynnaloo/turtle-ai) — the backend monitoring service this dashboard connects to
 - [Southeastern Reptile Conservation](https://www.southeastreptile.org) — the nonprofit behind this project
+
+---
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Agents: add `@SECURITY.md` to your local CLAUDE.md / AGENTS.md.
