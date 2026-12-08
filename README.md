@@ -31,27 +31,25 @@ See `.env.local.example` for all options:
 
 | Variable | Description |
 |---|---|
-| `TURTLE_AI_URL` | URL of the turtle-ai scheduler — server-side only (e.g. `http://localhost:5050` or a Cloudflare Tunnel URL) |
-| `TURTLE_AI_API_KEY` | Optional API key (matches `API_KEY` in turtle-ai's docker-compose.override.yml) |
+| `INGEST_KEY` | Shared secret turtle-ai sends with each push (32+ characters; must match `TURTLEVISION_INGEST_KEY` in turtle-ai) |
+| `FIREBASE_SERVICE_ACCOUNT` | Service account JSON for Firestore, Storage and token checks (local development) |
+| `NEXT_PUBLIC_FIREBASE_*` | Firebase web config for staff sign-in (public values) |
+| `STAFF_EMAIL_DOMAIN` / `NEXT_PUBLIC_STAFF_EMAIL_DOMAIN` | Email domain allowed into `/staff` |
 
 ### When turtle-ai is offline
 
-The `/monitor` page handles unavailability gracefully — if turtle-ai can't be reached, a friendly message is shown rather than an error.
+The staff monitor shows the last scan it received. turtle-ai pushes results out, so it never needs to be reachable from the internet.
 
 ---
 
-## Hosting (Firebase App Hosting)
+## Deployment
 
-TurtleVision is deployed via [Firebase App Hosting](https://firebase.google.com/docs/app-hosting) on the `turtlevision` Firebase project.
+TurtleVision is a standard Next.js app and runs on any platform that supports the Next.js server runtime.
 
-### First-time setup
-
-1. In the [Firebase console](https://console.firebase.google.com/project/turtlevision), go to **App Hosting** and connect this GitHub repo.
-2. Add secrets in **Cloud Secret Manager** (Firebase console will prompt you):
-   - `TURTLE_AI_URL` — your public-facing turtle-ai URL (e.g. a Cloudflare Tunnel URL)
-   - `TURTLE_AI_API_KEY` — optional, only if `API_KEY` is set in turtle-ai
-
-Deployments trigger automatically on push to `main`.
+1. Build with `npm run build` and run with `npm start`, or connect the repo to your platform's Next.js integration.
+2. Store `INGEST_KEY` and any service account credentials in the platform's secret manager, never in the repo.
+3. Set the public Firebase web config and staff email domain as environment variables.
+4. In turtle-ai, set `TURTLEVISION_WEBHOOK_URL` to `<your deployment>/api/ingest` and `TURTLEVISION_INGEST_KEY` to the same value as `INGEST_KEY`.
 
 ---
 
@@ -60,7 +58,7 @@ Deployments trigger automatically on push to `main`.
 - [Next.js](https://nextjs.org/) 16 (App Router)
 - TypeScript
 - Tailwind CSS v4
-- Firebase App Hosting
+- Firebase Authentication, Firestore and Cloud Storage
 
 ## Related
 

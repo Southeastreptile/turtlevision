@@ -17,7 +17,7 @@ TurtleVision is intentionally **decoupled** from turtle-ai. Rather than calling 
 
 ```
 turtle-ai (local network)
-  └── POST /api/ingest  ──→  TurtleVision (Firebase App Hosting)
+  └── POST /api/ingest  ──→  TurtleVision
                                   └── Firestore (scans/latest)
                                         └── /monitor page reads on load
 ```
@@ -47,23 +47,14 @@ turtle-ai pushes resized images with each scan. They are stored as private Cloud
 
 | Variable | Where | Description |
 |---|---|---|
-| `INGEST_KEY` | Firebase Secret | Shared secret — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
+| `INGEST_KEY` | Secret manager | Shared secret — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
 | `FIREBASE_SERVICE_ACCOUNT` | Local `.env.local` only | Service account JSON for local development |
 
 ---
 
 ## Deployment
 
-Hosted on **Firebase App Hosting** (project: `turtlevision`). Deployments trigger automatically on push to `main`.
-
-### First-time setup
-
-1. In [Firebase console](https://console.firebase.google.com/project/turtlevision) → **App Hosting**, connect the `Southeastreptile/turtlevision` GitHub repo
-2. Add `INGEST_KEY` as a secret in Cloud Secret Manager (Firebase will prompt you)
-4. Enable **Firestore** in the Firebase console (Native mode)
-5. In turtle-ai's `docker-compose.override.yml`, set:
-   - `TURTLEVISION_WEBHOOK_URL=https://turtlevision.example.org/api/ingest`
-   - `TURTLEVISION_INGEST_KEY=<same value as INGEST_KEY above>`
+See the Deployment section of README.md. Hosting specifics are kept outside this repo.
 
 ---
 

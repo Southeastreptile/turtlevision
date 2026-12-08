@@ -56,7 +56,7 @@ function StaffCameraCard({
   const isDistressed = wellBeing === "distressed";
   const hasError = result.error !== null;
 
-  const imgSrc = (result as typeof result & { image_url?: string }).image_url ?? null;
+  const imgSrc = result.image_url ?? null;
 
   const warnings: string[] = Array.isArray(analysis.warnings) ? analysis.warnings : [];
   const hasSustainedInactivity = health?.sustainedInactivity ?? false;
@@ -148,13 +148,6 @@ function StaffCameraCard({
         {analysis.additional_notes ? (
           <p className="text-xs leading-relaxed italic" style={{ color: "var(--muted)" }}>
             {analysis.additional_notes}
-          </p>
-        ) : null}
-
-        {/* Image path */}
-        {result.image_path ? (
-          <p className="text-xs font-mono" style={{ color: "var(--border)" }}>
-            {result.image_path}
           </p>
         ) : null}
 

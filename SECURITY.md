@@ -13,6 +13,9 @@ Before every commit:
 git diff --cached | grep -nE 'run\.app|hosted\.app|trycloudflare|cfargotunnel|[0-9]{12}|iam\.gserviceaccount|BEGIN PRIVATE KEY|rtsp://[^u]' && echo "STOP: infra identifier in diff"
 ```
 
+## README stays provider-agnostic
+README.md never says where TurtleVision is hosted (no hosting providers, project names, hostnames or deploy targets). Deployment instructions stay general.
+
 ## Access control
 Hiding a URL is not access control. Every non-marketing route enforces auth on the server.
 
@@ -24,4 +27,4 @@ Hiding a URL is not access control. Every non-marketing route enforces auth on t
 - Never store or return `camera_url`, `image_path`, or anything else that reveals RTSP credentials or LAN addresses. Run every camera entry through `stripSensitive` (`src/lib/sanitize.ts`).
 
 ## Deploys
-A push to `main` deploys to production through Firebase App Hosting. Do not push to `main`; work on a branch and open a PR.
+A push to `main` deploys to production. Do not push to `main`; work on a branch and open a PR.
