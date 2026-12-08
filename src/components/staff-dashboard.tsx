@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { User } from "firebase/auth";
-import type { CameraResult, CameraAnalysis } from "@/lib/turtle-api";
+import type { CameraResult, CameraAnalysis } from "@/lib/scan-types";
 
 type CameraHealth = {
   failedRecently: boolean;
@@ -129,7 +129,7 @@ function StaffCameraCard({
         {/* Distress indicators */}
         {!hasError ? (
           <div>
-            {analysis.carapace_up ? <DistressBadge label="Carapace Up" /> : null}
+            {analysis.flipped ? <DistressBadge label="Flipped" /> : null}
             {analysis.plastron_visible ? <DistressBadge label="Plastron Visible" /> : null}
             {analysis.entrapment ? <DistressBadge label="Entrapment" /> : null}
             {analysis.unusual_inactivity ? <DistressBadge label="Unusual Inactivity" /> : null}

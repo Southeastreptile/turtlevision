@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CameraResult, CameraAnalysis } from "@/lib/turtle-api";
+import type { CameraResult, CameraAnalysis } from "@/lib/scan-types";
 
 type ScanRecord = {
   id?: string;
@@ -33,7 +33,7 @@ function CameraCard({ result }: { result: CameraResult }) {
   const hasError = result.error !== null;
 
   const hasNamedIndicators =
-    analysis.carapace_up ??
+    analysis.flipped ??
     analysis.entrapment ??
     analysis.unusual_inactivity ??
     analysis.aggressive_interactions;
@@ -70,7 +70,7 @@ function CameraCard({ result }: { result: CameraResult }) {
 
       {!hasError ? (
         <div>
-          <IndicatorBadge active={!!analysis.carapace_up} label="Carapace Up" />
+          <IndicatorBadge active={!!analysis.flipped} label="Flipped" />
           <IndicatorBadge active={!!analysis.plastron_visible} label="Plastron Visible" />
           <IndicatorBadge active={!!analysis.entrapment} label="Entrapment" />
           <IndicatorBadge active={!!analysis.unusual_inactivity} label="Unusual Inactivity" />

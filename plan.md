@@ -23,13 +23,13 @@ turtle-ai (local network)
 ```
 
 This means:
-- turtle-ai only needs outbound internet access (no port forwarding, no tunnel required for the monitor to work)
+- turtle-ai only needs outbound internet access (no port forwarding or inbound access of any kind)
 - The monitor page always shows the last known state, even when turtle-ai is offline
 - A shared `INGEST_KEY` secret authenticates pushes from turtle-ai
 
-### Image thumbnails (optional)
+### Image thumbnails
 
-If you want captured images to appear alongside scan results, turtle-ai needs to be publicly reachable (e.g. via a Cloudflare Tunnel). Set `NEXT_PUBLIC_TURTLE_AI_URL` in Firebase App Hosting environment variables to enable this. Without it, the monitor works fine — it just won't show image previews.
+turtle-ai includes a resized copy of each captured frame in its push. TurtleVision stores the images in Firebase Storage and shows them to signed-in staff.
 
 ---
 
@@ -48,7 +48,6 @@ If you want captured images to appear alongside scan results, turtle-ai needs to
 | Variable | Where | Description |
 |---|---|---|
 | `INGEST_KEY` | Firebase Secret | Shared secret — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
-| `NEXT_PUBLIC_TURTLE_AI_URL` | Firebase Env Var | Public turtle-ai URL for browser image loading (optional) |
 | `FIREBASE_SERVICE_ACCOUNT` | Local `.env.local` only | Service account JSON for local development |
 
 ---
@@ -61,9 +60,8 @@ Hosted on **Firebase App Hosting** (project: `turtlevision`). Deployments trigge
 
 1. In [Firebase console](https://console.firebase.google.com/project/turtlevision) → **App Hosting**, connect the `Southeastreptile/turtlevision` GitHub repo
 2. Add `INGEST_KEY` as a secret in Cloud Secret Manager (Firebase will prompt you)
-3. Set `NEXT_PUBLIC_TURTLE_AI_URL` as a plain environment variable if you want image thumbnails
-4. Enable **Firestore** in the Firebase console (Native mode)
-5. In turtle-ai's `docker-compose.override.yml`, set:
+3. Enable **Firestore** in the Firebase console (Native mode)
+4. In turtle-ai's `docker-compose.override.yml`, set:
    - `TURTLEVISION_WEBHOOK_URL=https://turtlevision.example.org/api/ingest`
    - `TURTLEVISION_INGEST_KEY=<same value as INGEST_KEY above>`
 
@@ -76,9 +74,6 @@ Store each scan as a timestamped document in Firestore rather than overwriting `
 
 ### Real-time updates
 Use the Firebase client SDK on the monitor page to subscribe to Firestore changes. When turtle-ai pushes a new scan, the monitor updates automatically without a page refresh.
-
-### On-demand scan trigger
-Re-enable the hidden "Scan Now" button. Rather than waiting for a response, this would POST a lightweight trigger to turtle-ai (`POST /trigger`) and the result would arrive via the normal push ingest flow a few seconds later. Requires turtle-ai to be publicly reachable (or a Cloudflare Tunnel).
 
 ### Multi-org support
 Allow multiple turtle-ai installations to push to the same TurtleVision instance under different org/facility IDs. Each org would see only their own cameras. Useful as SERC helps other organizations adopt the system.

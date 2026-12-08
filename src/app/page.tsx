@@ -28,7 +28,7 @@ const features = [
 ];
 
 const indicators = [
-  "Carapace-up positioning",
+  "Flipped over (plastron visible)",
   "Entrapment",
   "Unusual inactivity",
   "Aggressive interactions",
