@@ -43,14 +43,42 @@ async function prepareScan<T extends Record<string, unknown> | null | undefined>
   return { ...scan, cameras } as T;
 }
 
+/** History summary without image URLs: signing every image for a day of scans would be slow. */
+function summarizeScan(scan: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(scan.cameras)) return scan;
+  const cameras = (scan.cameras as Record<string, unknown>[]).map((raw) => {
+    const cam: Record<string, unknown> = stripSensitive(raw);
+    cam.has_image = typeof raw.image_object === "string" || typeof raw.image_url === "string";
+    delete cam.image_object;
+    delete cam.image_url;
+    return cam;
+  });
+  return { ...scan, cameras };
+}
+
+const HISTORY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 export async function GET(req: NextRequest) {
   if (!(await verifyStaff(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // One past scan with signed image URLs, loaded when staff expand it in the history list.
+  const scanId = req.nextUrl.searchParams.get("scanId");
+  if (scanId !== null) {
+    if (!/^[A-Za-z0-9]{1,64}$/.test(scanId)) {
+      return NextResponse.json({ error: "Invalid scanId" }, { status: 400 });
+    }
+    const doc = await db.collection("scan_history").doc(scanId).get();
+    if (!doc.exists) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    const scan = await prepareScan({ id: doc.id, ...doc.data() } as Record<string, unknown>);
+    return NextResponse.json({ scan }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  const since = new Date(Date.now() - HISTORY_WINDOW_MS).toISOString();
   const [latestDoc, historySnap] = await Promise.all([
     db.collection("scans").doc("latest").get(),
-    db.collection("scan_history").orderBy("receivedAt", "desc").limit(20).get(),
+    db.collection("scan_history").where("receivedAt", ">=", since).orderBy("receivedAt", "desc").limit(500).get(),
   ]);
 
   const latest = latestDoc.exists ? latestDoc.data() : null;
@@ -80,10 +108,8 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const [safeLatest, ...safeHistory] = await Promise.all([
-    prepareScan(latest as Record<string, unknown> | null),
-    ...history.slice(0, 10).map((h) => prepareScan(h as Record<string, unknown>)),
-  ]);
+  const safeLatest = await prepareScan(latest as Record<string, unknown> | null);
+  const safeHistory = history.map((h) => summarizeScan(h as Record<string, unknown>));
 
   return NextResponse.json(
     { latest: safeLatest, history: safeHistory, cameraHealth },

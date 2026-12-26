@@ -79,12 +79,15 @@ export async function POST(req: NextRequest) {
     db.collection("scan_history").add(payload),
   ]);
 
-  // Trim history to last 50 entries
+  // Trim scan records older than HISTORY_RETENTION_DAYS (default 30). Time-based rather than a fixed
+  // count, so the staff view's 24-hour window holds however many scans the operator's interval produces.
+  // Only the Firestore records are trimmed; captured images in Storage are kept.
+  const retentionDays = Number(process.env.HISTORY_RETENTION_DAYS) || 30;
+  const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000).toISOString();
   const old = await db
     .collection("scan_history")
-    .orderBy("receivedAt", "desc")
-    .offset(50)
-    .limit(100)
+    .where("receivedAt", "<", cutoff)
+    .limit(400)
     .get();
   if (!old.empty) {
     const batch = db.batch();
