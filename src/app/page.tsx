@@ -108,7 +108,7 @@ export default function Home() {
               View on GitHub ↗
             </a>
             <Link
-              href="/monitor"
+              href="/staff"
               className="px-6 py-2.5 rounded font-medium text-sm border hover:bg-white transition-colors"
               style={{ borderColor: "var(--border)", color: "var(--foreground)", fontFamily: "var(--sans)" }}
             >

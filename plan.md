@@ -17,19 +17,19 @@ TurtleVision is intentionally **decoupled** from turtle-ai. Rather than calling 
 
 ```
 turtle-ai (local network)
-  └── POST /api/ingest  ──→  TurtleVision (Firebase App Hosting)
+  └── POST /api/ingest  ──→  TurtleVision
                                   └── Firestore (scans/latest)
                                         └── /monitor page reads on load
 ```
 
 This means:
-- turtle-ai only needs outbound internet access (no port forwarding or inbound access of any kind)
+- turtle-ai only needs outbound internet access (no port forwarding, no tunnel required for the monitor to work)
 - The monitor page always shows the last known state, even when turtle-ai is offline
 - A shared `INGEST_KEY` secret authenticates pushes from turtle-ai
 
 ### Image thumbnails
 
-turtle-ai includes a resized copy of each captured frame in its push. TurtleVision stores the images in Firebase Storage and shows them to signed-in staff.
+turtle-ai pushes resized images with each scan. They are stored as private Cloud Storage objects and shown to signed-in staff through short-lived signed URLs. turtle-ai never needs to be publicly reachable.
 
 ---
 
@@ -38,32 +38,23 @@ turtle-ai includes a resized copy of each captured frame in its push. TurtleVisi
 ### Live
 
 - `/` — Marketing homepage: what turtle-ai is, how it works, who it's for, SERC branding, CTAs
-- `/monitor` — Loads latest scan results from Firestore on page visit; shows per-camera cards with distress indicators, notes, and optional image thumbnails
+- `/staff` — Staff-only (SERC Google accounts) live monitor; `/monitor` redirects here
 - `/contact` — Interest form for orgs wanting to adopt turtle-ai
 - `POST /api/ingest` — Receives scan results from turtle-ai, stores in Firestore
-- `GET /api/results` — Returns latest stored results to the monitor page
+- `GET /api/staff` — Staff-only results with signed image URLs
 
 ### Environment variables
 
 | Variable | Where | Description |
 |---|---|---|
-| `INGEST_KEY` | Firebase Secret | Shared secret — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
+| `INGEST_KEY` | Secret manager | Shared secret — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
 | `FIREBASE_SERVICE_ACCOUNT` | Local `.env.local` only | Service account JSON for local development |
 
 ---
 
 ## Deployment
 
-Hosted on **Firebase App Hosting** (project: `turtlevision`). Deployments trigger automatically on push to `main`.
-
-### First-time setup
-
-1. In [Firebase console](https://console.firebase.google.com/project/turtlevision) → **App Hosting**, connect the `Southeastreptile/turtlevision` GitHub repo
-2. Add `INGEST_KEY` as a secret in Cloud Secret Manager (Firebase will prompt you)
-3. Enable **Firestore** in the Firebase console (Native mode)
-4. In turtle-ai's `docker-compose.override.yml`, set:
-   - `TURTLEVISION_WEBHOOK_URL=https://turtlevision.example.org/api/ingest`
-   - `TURTLEVISION_INGEST_KEY=<same value as INGEST_KEY above>`
+See the Deployment section of README.md. Hosting specifics are kept outside this repo.
 
 ---
 
@@ -74,6 +65,9 @@ Store each scan as a timestamped document in Firestore rather than overwriting `
 
 ### Real-time updates
 Use the Firebase client SDK on the monitor page to subscribe to Firestore changes. When turtle-ai pushes a new scan, the monitor updates automatically without a page refresh.
+
+### On-demand scan trigger
+Re-enable the hidden "Scan Now" button. Rather than waiting for a response, this would POST a lightweight trigger to turtle-ai (`POST /trigger`) and the result would arrive via the normal push ingest flow a few seconds later. Requires turtle-ai to be publicly reachable (or a Cloudflare Tunnel).
 
 ### Multi-org support
 Allow multiple turtle-ai installations to push to the same TurtleVision instance under different org/facility IDs. Each org would see only their own cameras. Useful as SERC helps other organizations adopt the system.

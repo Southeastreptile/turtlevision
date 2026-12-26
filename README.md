@@ -11,7 +11,7 @@ A project of [Southeastern Reptile Conservation (SERC)](https://www.southeastrep
 | Route | Description |
 |---|---|
 | `/` | Marketing homepage — what turtle-ai is and how to adopt it |
-| `/monitor` | Live monitor — shows the latest scan results pushed from turtle-ai |
+| `/staff` | Staff-only live monitor (SERC Google accounts). `/monitor` redirects here. |
 | `/contact` | Get in touch with the SERC team |
 
 ---
@@ -21,7 +21,7 @@ A project of [Southeastern Reptile Conservation (SERC)](https://www.southeastrep
 ```bash
 npm install
 cp .env.local.example .env.local
-# Edit .env.local with your ingest key and Firebase settings
+# Edit .env.local with your turtle-ai URL
 npm run dev
 ```
 
@@ -31,28 +31,25 @@ See `.env.local.example` for all options:
 
 | Variable | Description |
 |---|---|
-| `INGEST_KEY` | Shared secret that turtle-ai sends with each push — must match `TURTLEVISION_INGEST_KEY` in turtle-ai |
-| `FIREBASE_SERVICE_ACCOUNT` | Service account JSON (local development only) |
-
-turtle-ai pushes results to TurtleVision's `/api/ingest` endpoint after every scan. TurtleVision never calls turtle-ai, so turtle-ai needs outbound internet access only.
+| `INGEST_KEY` | Shared secret turtle-ai sends with each push (32+ characters; must match `TURTLEVISION_INGEST_KEY` in turtle-ai) |
+| `FIREBASE_SERVICE_ACCOUNT` | Service account JSON for Firestore, Storage and token checks (local development) |
+| `NEXT_PUBLIC_FIREBASE_*` | Firebase web config for staff sign-in (public values) |
+| `STAFF_EMAIL_DOMAIN` / `NEXT_PUBLIC_STAFF_EMAIL_DOMAIN` | Email domain allowed into `/staff` |
 
 ### When turtle-ai is offline
 
-The `/monitor` page shows the last results turtle-ai pushed, so it keeps working even if turtle-ai is offline.
+The staff monitor shows the last scan it received. turtle-ai pushes results out, so it never needs to be reachable from the internet.
 
 ---
 
-## Hosting (Firebase App Hosting)
+## Deployment
 
-TurtleVision is deployed via [Firebase App Hosting](https://firebase.google.com/docs/app-hosting) on the `turtlevision` Firebase project.
+TurtleVision is a standard Next.js app and runs on any platform that supports the Next.js server runtime.
 
-### First-time setup
-
-1. In the [Firebase console](https://console.firebase.google.com/project/turtlevision), go to **App Hosting** and connect this GitHub repo.
-2. Add secrets in **Cloud Secret Manager** (Firebase console will prompt you):
-   - `INGEST_KEY` — the shared secret turtle-ai uses when pushing scan results
-
-Deployments trigger automatically on push to `main`.
+1. Build with `npm run build` and run with `npm start`, or connect the repo to your platform's Next.js integration.
+2. Store `INGEST_KEY` and any service account credentials in the platform's secret manager, never in the repo.
+3. Set the public Firebase web config and staff email domain as environment variables.
+4. In turtle-ai, set `TURTLEVISION_WEBHOOK_URL` to `<your deployment>/api/ingest` and `TURTLEVISION_INGEST_KEY` to the same value as `INGEST_KEY`.
 
 ---
 
@@ -61,9 +58,15 @@ Deployments trigger automatically on push to `main`.
 - [Next.js](https://nextjs.org/) 16 (App Router)
 - TypeScript
 - Tailwind CSS v4
-- Firebase App Hosting
+- Firebase Authentication, Firestore and Cloud Storage
 
 ## Related
 
 - [turtle-ai](https://github.com/lynnaloo/turtle-ai) — the backend monitoring service this dashboard connects to
 - [Southeastern Reptile Conservation](https://www.southeastreptile.org) — the nonprofit behind this project
+
+---
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Agents: add `@SECURITY.md` to your local CLAUDE.md / AGENTS.md.

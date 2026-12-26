@@ -56,7 +56,17 @@ function StaffCameraCard({
   const isDistressed = wellBeing === "distressed";
   const hasError = result.error !== null;
 
-  const imgSrc = (result as typeof result & { image_url?: string }).image_url ?? null;
+  const imgSrc = result.image_url ?? null;
+  const [fullView, setFullView] = useState(false);
+
+  useEffect(() => {
+    if (!fullView) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullView(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullView]);
 
   const warnings: string[] = Array.isArray(analysis.warnings) ? analysis.warnings : [];
   const hasSustainedInactivity = health?.sustainedInactivity ?? false;
@@ -107,13 +117,46 @@ function StaffCameraCard({
       {/* Image */}
       {imgSrc ? (
         <div style={{ background: "#1a1714" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imgSrc}
-            alt={`Camera ${result.camera_index}`}
-            className="w-full object-cover"
-            style={{ maxHeight: 220 }}
-          />
+          <button
+            type="button"
+            onClick={() => setFullView(true)}
+            className="block w-full"
+            style={{ cursor: "zoom-in" }}
+            aria-label={`View full image from Camera ${result.camera_index}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imgSrc}
+              alt={`Camera ${result.camera_index}`}
+              className="w-full object-cover"
+              style={{ maxHeight: 220 }}
+            />
+          </button>
+          {fullView && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Camera ${result.camera_index} full image`}
+              onClick={() => setFullView(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              style={{ background: "rgba(0,0,0,0.85)", cursor: "zoom-out" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imgSrc}
+                alt={`Camera ${result.camera_index} full size`}
+                className="max-w-full max-h-full object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setFullView(false)}
+                className="absolute top-4 right-4 text-sm font-semibold px-3 py-1 rounded"
+                style={{ background: "rgba(255,255,255,0.15)", color: "#fff" }}
+              >
+                Close ✕
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div
@@ -151,13 +194,6 @@ function StaffCameraCard({
           </p>
         ) : null}
 
-        {/* Image path */}
-        {result.image_path ? (
-          <p className="text-xs font-mono" style={{ color: "var(--border)" }}>
-            {result.image_path}
-          </p>
-        ) : null}
-
         {result.alert_sent ? (
           <p className="text-xs font-semibold" style={{ color: "var(--distress)" }}>
             📱 Twilio alert sent
@@ -168,9 +204,42 @@ function StaffCameraCard({
   );
 }
 
-function HistorySummaryRow({ scan, index }: { scan: ScanRecord; index: number }) {
+function HistorySummaryRow({
+  scan,
+  index,
+  user,
+}: {
+  scan: ScanRecord;
+  index: number;
+  user: User;
+}) {
   const [open, setOpen] = useState(false);
+  // History summaries arrive without image URLs; fetch the signed version on first open.
+  const [detail, setDetail] = useState<ScanRecord | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
   const receivedAt = new Date(scan.receivedAt);
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (next && !detail && !loadingDetail && scan.id) {
+      setLoadingDetail(true);
+      user
+        .getIdToken()
+        .then((idToken) =>
+          fetch(`/api/staff?scanId=${encodeURIComponent(scan.id!)}`, {
+            headers: { Authorization: `Bearer ${idToken}` },
+          })
+        )
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          if (json?.scan) setDetail(json.scan as ScanRecord);
+        })
+        .catch(() => {})
+        .finally(() => setLoadingDetail(false));
+    }
+  };
+  const shown = detail ?? scan;
   const anyDistress = scan.cameras.some(
     (c) => (c.analysis as Partial<CameraAnalysis>).turtle_well_being === "distressed"
   );
@@ -179,7 +248,7 @@ function HistorySummaryRow({ scan, index }: { scan: ScanRecord; index: number })
   return (
     <div className="rounded border overflow-hidden" style={{ borderColor: "var(--border)" }}>
       <button
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:opacity-80 transition-opacity"
         style={{ background: "var(--surface)" }}
       >
@@ -203,7 +272,10 @@ function HistorySummaryRow({ scan, index }: { scan: ScanRecord; index: number })
       </button>
       {open ? (
         <div className="p-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" style={{ background: "var(--background)" }}>
-          {scan.cameras.map((cam) => (
+          {loadingDetail ? (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>Loading images…</p>
+          ) : null}
+          {shown.cameras.map((cam) => (
             <StaffCameraCard key={cam.camera_index} result={cam} />
           ))}
         </div>
@@ -254,7 +326,8 @@ export default function StaffDashboard({
   const { latest, history, cameraHealth } = data;
   const scannedAt = new Date(latest.scannedAt);
 
-  const pastScans = history.slice(1);
+  // history[0] is normally the latest scan itself, already shown above.
+  const pastScans = history.length > 0 && history[0].scannedAt === latest.scannedAt ? history.slice(1) : history;
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col gap-10">
@@ -338,11 +411,11 @@ export default function StaffDashboard({
       {pastScans.length > 0 ? (
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: "var(--muted)" }}>
-            Scan History
+            Past 24 Hours · {pastScans.length} {pastScans.length === 1 ? "scan" : "scans"}
           </h2>
           <div className="flex flex-col gap-2">
             {pastScans.map((scan, i) => (
-              <HistorySummaryRow key={scan.id ?? i} scan={scan} index={i} />
+              <HistorySummaryRow key={scan.id ?? i} scan={scan} index={i} user={user} />
             ))}
           </div>
         </div>
